@@ -1,59 +1,85 @@
 import React, { useState } from "react";
-import {
-  BrowserRouter,
-  Route,
-  Switch,
-  Redirect,
-  Link
-} from "react-router-dom";
-import "./../styles/App.css";
+import { BrowserRouter as Router, Route, Switch, Link, Redirect } from "react-router-dom";
 
 function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
 
-  // ✅ Private Route wrapper
-  const PrivateRoute = ({ component: Component, ...rest }) => (
-    <Route
-      {...rest}
-      render={(props) =>
-        isAuthenticated ? <Component {...props} /> : <Redirect to="/login" />
-      }
-    />
-  );
-
-  // ✅ Login Page
-  const LoginPage = () => (
-    <div className="main-container">
-      <h2>Login Page</h2>
-      <button onClick={() => setIsAuthenticated(true)}>Login</button>
-    </div>
-  );
-
-  // ✅ Home Page (Private)
-  const HomePage = () => (
-    <div className="main-container">
-      <h2>Welcome to the Home Page</h2>
-      <p>This is a private route. You are logged in ✅</p>
-    </div>
-  );
+  const handleLogin = () => setIsAuthenticated(true);
+  const handleLogout = () => setIsAuthenticated(false);
 
   return (
-    <BrowserRouter>
-      {/* ✅ Navigation */}
-      <nav>
-        <Link to="/login">Login</Link> | <Link to="/home">Home</Link>
-        <span style={{ marginLeft: "15px" }}>
-          Status: {isAuthenticated ? "Logged In" : "Logged Out"}
-        </span>
-      </nav>
+    <Router>
+      <div style={{ padding: "20px" }}>
+        <h1>My Assignment App</h1>
 
-      {/* ✅ Route Setup */}
-      <Switch>
-        <Route path="/login" component={LoginPage} />
-        <PrivateRoute path="/home" component={HomePage} />
-        <Redirect from="*" to="/login" />
-      </Switch>
-    </BrowserRouter>
+        {/* Navigation Links */}
+        <nav>
+          
+          <Link to="/playground" style={{ marginRight: "10px" }}>Playground</Link>
+          <Link to="/login">Login</Link>
+        </nav>
+
+        <hr />
+
+        <Switch>
+       
+
+          {/* Playground Page (Protected) */}
+          <Route
+            path="/playground"
+            render={() =>
+              isAuthenticated ? (
+                <Playground />
+              ) : (
+                <p>You are not logged in, please login first.</p>
+              )
+            }
+          />
+
+          {/* Login Page */}
+          <Route
+            path="/login"
+            render={() => (
+              <Login
+                isAuthenticated={isAuthenticated}
+                handleLogin={handleLogin}
+                handleLogout={handleLogout}
+              />
+            )}
+          />
+
+          {/* Redirect unknown routes */}
+          <Redirect to="/" />
+        </Switch>
+      </div>
+    </Router>
+  );
+}
+
+
+
+// Playground Page
+function Playground() {
+  return <h2>🎉 Welcome to the Playground! You are logged in.</h2>;
+}
+
+// Login Page
+function Login({ isAuthenticated, handleLogin, handleLogout }) {
+  return (
+    <div>
+      <h2>Login Page</h2>
+      {!isAuthenticated ? (
+        <>
+          <button onClick={handleLogin}>Login</button>
+          <p>You are not logged in yet.</p>
+        </>
+      ) : (
+        <>
+          <button onClick={handleLogout}>Logout</button>
+          <p>You are successfully logged in!</p>
+        </>
+      )}
+    </div>
   );
 }
 
